@@ -45,13 +45,13 @@
   },
   {
     "position": {
-      "x": 1.0,
+      "x": 0.85,
       "y": 0.4,
       "rotation": 0
     },
     "dimensions": {
-      "width": 0.05,
-      "height": 0.08
+      "width": 0.1,
+      "height": 0.1
     }
   }
 ]

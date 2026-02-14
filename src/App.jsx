@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Canvas, loadSVGFromString, util } from 'fabric';
 import mockdoc from './mockdoc.json';
+import seatSvgString from './seat.svg?raw';
 import './app.css';
-
 // Adding events to the html tags.
 function App() {
   const [canvas, setCanvas] = useState(null);
   const canvasRef = useRef(null);
+  const containerRef = useRef();
 
   // mock that the icon is being fetched from Database with dimensions when page refreshed.
   // use mockdoc fields dimensions and position to render icon
@@ -32,8 +33,8 @@ function App() {
       const absoluteWidth = seatData.dimensions.width * canvasWidth;
       const absoluteHeight = seatData.dimensions.height * canvasHeight;
 
-      // Use the same SVG as addIcon for consistency
-      const svgString = `<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 100 100" width="24" fill="#75f40eff"><path d="M160-120v-240h640v240h-80v-160H240v160h-80Zm20-280q-25 0-42.5-17.5T120-460q0-25 17.5-42.5T180-520q25 0 42.5 17.5T240-460q0 25-17.5 42.5T180-400Zm100 0v-360q0-33 23.5-56.5T360-840h240q33 0 56.5 23.5T680-760v360H280Zm457.5-17.5Q720-435 720-460t17.5-42.5Q755-520 780-520t42.5 17.5Q840-485 840-460t-17.5 42.5Q805-400 780-400t-42.5-17.5ZM360-480h240v-280H360v280Zm0 0h240-240Z"/></svg>`;
+      // Use the imported SVG string
+      const svgString = seatSvgString;
 
       console.log('Rendering seat from database data:', seatData);
       console.log('Canvas dimensions:', {
@@ -80,18 +81,15 @@ function App() {
   }
 
   // Add icon to canvas
-  function addIcon() {
+  async function addIcon() {
     if (!canvas) {
       console.error('Canvas not initialized');
       return;
     }
 
     try {
-      // Use a simple SVG that Fabric.js can reliably parse
-      const svgString = `<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 100 100" width="24" fill="#f31b1bff"><path d="M160-120v-240h640v240h-80v-160H240v160h-80Zm20-280q-25 0-42.5-17.5T120-460q0-25 17.5-42.5T180-520q25 0 42.5 17.5T240-460q0 25-17.5 42.5T180-400Zm100 0v-360q0-33 23.5-56.5T360-840h240q33 0 56.5 23.5T680-760v360H280Zm457.5-17.5Q720-435 720-460t17.5-42.5Q755-520 780-520t42.5 17.5Q840-485 840-460t-17.5 42.5Q805-400 780-400t-42.5-17.5ZM360-480h240v-280H360v280Zm0 0h240-240Z"/></svg>`;
-
       // Fabric.js v7 uses Promise-based API
-      loadSVGFromString(svgString)
+      loadSVGFromString(seatSvgString)
         .then(({ objects, options }) => {
           if (!objects || objects.length === 0) {
             console.error('No objects loaded from SVG');
@@ -130,12 +128,34 @@ function App() {
   useEffect(() => {
     if (!canvasRef.current) return;
 
-    const innerWidth = window.innerWidth;
+    const container = containerRef.current;
+    const containerStyle = window.getComputedStyle(container);
+
+    // Get actual available space excluding padding
+    const paddingX =
+      parseFloat(containerStyle.paddingLeft) +
+      parseFloat(containerStyle.paddingRight);
+    const paddingY =
+      parseFloat(containerStyle.paddingTop) +
+      parseFloat(containerStyle.paddingBottom);
+
+    const availableWidth = container.offsetWidth - paddingX;
+    const availableHeight = container.offsetHeight - paddingY;
+
+    console.log('Container dimensions:', {
+      offsetWidth: container.offsetWidth,
+      offsetHeight: container.offsetHeight,
+      paddingX,
+      paddingY,
+      availableWidth,
+      availableHeight,
+    });
 
     const instance = new Canvas(canvasRef.current, {
-      width: innerWidth,
+      width: availableWidth,
+      height: availableHeight,
     });
-    instance.backgroundColor = '#fff';
+    instance.backgroundColor = '#e5e5ddff';
     instance.renderAll();
     setCanvas(instance);
 
@@ -145,7 +165,7 @@ function App() {
   }, []);
 
   return (
-    <div className="container">
+    <>
       <div className="button-container">
         {/* Add button */}
         <button onClick={addIcon}>Add</button>
@@ -160,10 +180,12 @@ function App() {
           Render from DB
         </button>
       </div>
-      <div className="canvas-container">
-        <canvas id="canvas" ref={canvasRef}></canvas>
+      <div className="container" ref={containerRef}>
+        <div className="canvas-container">
+          <canvas id="canvas" ref={canvasRef}></canvas>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

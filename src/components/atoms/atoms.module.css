@@ -1,0 +1,12 @@
+.icon {
+  width: 70px;
+  height: 70px;
+  background-color: rgb(166, 255, 111);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+}

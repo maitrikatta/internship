@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router';
 import Card from '../organisms/Card';
 import style from './student.module.css';
 const STUDENTS = [
@@ -20,6 +21,7 @@ const STUDENTS = [
 
 // To modify the data type of array elements, use map
 function StudentsPage() {
+  const navigate = useNavigate();
   return (
     <div className={style.student}>
       {STUDENTS.map((student) => {
@@ -33,7 +35,17 @@ function StudentsPage() {
           ></Card>
         );
       })}
-      <Controller />
+
+      <div>
+        Home Page
+        <button
+          onClick={() => {
+            navigate('/');
+          }}
+        >
+          Go to Home
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,27 +1,31 @@
-import { BrowserRouter, Routes, Route, Outlet } from 'react-router';
-import Home from './components/page/Home';
-import StudentsPage from './components/page/Students';
-import Appbar from './components/organisms/Appbar';
-import About from './components/page/About';
+import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router';
+import About from './About';
+import Home from './Home';
+import Profile from './Profile';
+
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Root />}>
-          <Route index path="/home" element={<Home />}></Route>
-          <Route path="/students" element={<StudentsPage />}></Route>
-          <Route path="/about" element={<About />}></Route>
-        </Route>
-      </Routes>
+      <div>
+        {/* header */}
+        <nav style={{ display: 'flex', gap: '8px' }}>
+          <Link to="home">
+            <button>Home</button>
+          </Link>
+          <Link to="profile">
+            <button>Profile</button>
+          </Link>
+          <Link to="about">
+            <button>About</button>
+          </Link>
+        </nav>
+        <Routes>
+          <Route path="home" element={<Home />}></Route>
+          <Route path="profile" element={<Profile />} />
+          <Route path="about" element={<About />} />
+          <Route path="*" element={<div>Page Not Found</div>} />
+        </Routes>
+      </div>
     </BrowserRouter>
-  );
-}
-
-function Root() {
-  return (
-    <div>
-      <Appbar></Appbar>
-      <Outlet />
-    </div>
   );
 }
